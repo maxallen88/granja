@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de la granja</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#0d1117;color:#e6edf3;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .box{text-align:center;padding:28px 32px;border:1px solid #22303c;border-radius:14px;
+       background:#11161d;max-width:420px}
+  h1{font-size:18px;margin:0 0 6px;font-weight:600}
+  p{margin:6px 0;color:#8b98a5;font-size:14px}
+  a{color:#58a6ff;text-decoration:none;font-weight:600}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fb950;
+       margin-right:6px;animation:p 1.4s infinite}
+  @keyframes p{0%,100%{opacity:1}50%{opacity:.35}}
+  code{background:#0d1117;border:1px solid #22303c;border-radius:6px;padding:2px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1><span class="dot"></span>Panel de la granja</h1>
+  <p id="estado">Buscando el servidor actual…</p>
+  <p id="link" style="display:none"><a id="a">Entrar al panel →</a></p>
+  <p id="ayuda" style="display:none">Si no redirige solo, tocá el enlace. La dirección se actualiza
+  automáticamente cada pocos minutos.</p>
+  <p style="margin-top:16px;font-size:12px">Actualizado: <span id="fecha">—</span></p>
+</div>
+<script>
+// La URL viva del panel se publica en url.json. Se pide sin caché para no
+// quedarse con una dirección vieja cuando el túnel cambia de nombre.
+async function buscar() {
+  try {
+    const r = await fetch('url.json?t=' + Date.now(), {cache: 'no-store'});
+    const d = await r.json();
+    if (!d.url) throw new Error('sin url');
+    document.getElementById('fecha').textContent = d.actualizado || '—';
+    document.getElementById('estado').textContent = 'Redirigiendo a ' + new URL(d.url).host;
+    document.getElementById('a').href = d.url;
+    document.getElementById('link').style.display = 'block';
+    setTimeout(() => { location.replace(d.url); }, 900);
+  } catch (e) {
+    document.getElementById('estado').textContent = 'No pude leer la dirección del servidor.';
+  }
+}
+buscar();
+setTimeout(() => document.getElementById('ayuda').style.display = 'block', 2500);
+</script>
+</body>
+</html>
